@@ -36,7 +36,7 @@ export class UpdateAccountDto {
 
 @ObjectType()
 export class AccountResponseDto {
-  @Field()
+  @Field(() => String)
   id: string;
 
   @Field(() => Int)
@@ -48,10 +48,10 @@ export class AccountResponseDto {
   @Field(() => Int)
   status: AccountStatus;
 
-  @Field()
+  @Field(() => Date)
   createdAt: Date;
 
-  @Field()
+  @Field(() => Date)
   updatedAt: Date;
 }
 

@@ -61,11 +61,12 @@ function getConfigValue<T>(
   defaultValue: T,
   transform?: (value: string) => T,
 ): T {
-  if (yamlValue !== undefined) {
-    return yamlValue;
-  }
+  // Priority: Environment variables > YAML config > defaults
   if (envValue !== undefined) {
     return transform ? transform(envValue) : (envValue as T);
+  }
+  if (yamlValue !== undefined) {
+    return yamlValue;
   }
   return defaultValue;
 }

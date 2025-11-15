@@ -1,14 +1,14 @@
 import { Injectable, Inject, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
-import { Producer, Consumer } from 'kafkajs';
+import type { Producer, Consumer, ProducerRecord, Message, EachMessagePayload } from 'kafkajs';
 import { KAFKA_PRODUCER, KAFKA_CONSUMER } from './kafka.module';
 
 export interface KafkaMessage {
   topic: string;
   messages: Array<{
-    key?: string;
-    value: string | object;
+    key?: string | Buffer;
+    value: string | Buffer;
     partition?: number;
-    headers?: Record<string, string>;
+    headers?: Record<string, string | Buffer>;
   }>;
 }
 
@@ -65,7 +65,21 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
 
   async sendBatch(messages: KafkaMessage): Promise<void> {
     try {
-      await this.producer.send(messages);
+      const producerRecord: ProducerRecord = {
+        topic: messages.topic,
+        messages: messages.messages.map((msg) => ({
+          key: typeof msg.key === 'string' ? Buffer.from(msg.key) : msg.key,
+          value: typeof msg.value === 'string' ? Buffer.from(msg.value) : msg.value,
+          partition: msg.partition,
+          headers: msg.headers
+            ? Object.entries(msg.headers).reduce((acc, [k, v]) => {
+                acc[k] = typeof v === 'string' ? Buffer.from(v) : v;
+                return acc;
+              }, {} as Record<string, Buffer>)
+            : undefined,
+        })),
+      };
+      await this.producer.send(producerRecord);
       this.logger.debug(`Batch messages sent to topic: ${messages.topic}`);
     } catch (error) {
       this.logger.error(`Failed to send batch messages to topic: ${messages.topic}`, error);
@@ -88,9 +102,9 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
       topic: string;
       partition: number;
       message: {
-        key?: Buffer;
-        value: Buffer;
-        headers?: Record<string, Buffer>;
+        key?: Buffer | null;
+        value: Buffer | null;
+        headers?: Record<string, Buffer | string | (string | Buffer)[] | undefined>;
         timestamp: string;
         offset: string;
       };
@@ -98,21 +112,22 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
   ): Promise<void> {
     try {
       await this.consumer.run({
-        eachMessage: async ({ topic, partition, message }) => {
+        eachMessage: async (payload: EachMessagePayload) => {
           try {
+            const { topic, partition, message } = payload;
             await handler({
               topic,
               partition,
               message: {
-                key: message.key,
-                value: message.value,
-                headers: message.headers,
+                key: message.key ?? undefined,
+                value: message.value ?? null,
+                headers: message.headers as Record<string, Buffer | string | (string | Buffer)[] | undefined> | undefined,
                 timestamp: message.timestamp,
                 offset: message.offset,
               },
             });
           } catch (error) {
-            this.logger.error(`Error processing message from topic: ${topic}`, error);
+            this.logger.error(`Error processing message from topic: ${payload.topic}`, error);
           }
         },
       });

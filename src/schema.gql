@@ -1,0 +1,142 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AccountResponseDto {
+  accountType: Int!
+  createdAt: DateTime!
+  id: String!
+  status: Int!
+  updatedAt: DateTime!
+  userId: Int!
+}
+
+input CreateAccountDto {
+  accountType: Int!
+  status: Int!
+  userId: Int!
+}
+
+input CreateCredentialDto {
+  credentialType: Int!
+  ipAddress: String!
+  password: String!
+  userId: Int!
+}
+
+input CreateProfileDto {
+  avatar: String
+  bio: String
+  dateOfBirth: String
+  email: String
+  firstName: String!
+  lastName: String!
+  phone: String
+  userId: Int!
+}
+
+input CreateUserDto {
+  email: String!
+  password: String!
+  phone: String!
+  username: String!
+}
+
+type CredentialResponseDto {
+  createdAt: DateTime!
+  credentialType: Int!
+  id: String!
+  ipAddress: String!
+  updatedAt: DateTime!
+  userId: Int!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Mutation {
+  createAccount(input: CreateAccountDto!): AccountResponseDto!
+  createCredential(input: CreateCredentialDto!): CredentialResponseDto!
+  createProfile(input: CreateProfileDto!): ProfileResponseDto!
+  createUser(input: CreateUserDto!): UserResponseDto!
+  deleteAccount(id: String!): Boolean!
+  deleteCredential(id: String!): Boolean!
+  deleteProfile(id: String!): Boolean!
+  deleteUser(id: Int!): Boolean!
+  updateAccount(id: String!, input: UpdateAccountDto!): AccountResponseDto!
+  updateCredential(id: String!, input: UpdateCredentialDto!): CredentialResponseDto!
+  updateProfile(id: String!, input: UpdateProfileDto!): ProfileResponseDto!
+  updateUser(id: Int!, input: UpdateUserDto!): UserResponseDto!
+}
+
+type ProfileResponseDto {
+  avatar: String
+  bio: String
+  createdAt: DateTime!
+  dateOfBirth: DateTime
+  email: String
+  firstName: String!
+  id: String!
+  lastName: String!
+  phone: String
+  updatedAt: DateTime!
+  userId: Int!
+}
+
+type Query {
+  getAccount(id: String!): AccountResponseDto!
+  getCredential(id: String!): CredentialResponseDto!
+  getProfile(id: String!): ProfileResponseDto!
+  getProfileByUserId(userId: Int!): ProfileResponseDto!
+  getUser(id: Int!): UserResponseDto!
+  listAccounts(limit: Int! = 10, page: Int! = 1, userId: Int!): [AccountResponseDto!]!
+  listUsers(limit: Int! = 10, page: Int! = 1): [UserResponseDto!]!
+  verifyCredential(input: VerifyCredentialDto!): VerifyCredentialResponseDto!
+}
+
+input UpdateAccountDto {
+  accountType: Int
+  status: Int
+}
+
+input UpdateCredentialDto {
+  ipAddress: String!
+  password: String!
+}
+
+input UpdateProfileDto {
+  avatar: String
+  bio: String
+  dateOfBirth: String
+  email: String
+  firstName: String
+  lastName: String
+  phone: String
+}
+
+input UpdateUserDto {
+  email: String
+  phone: String
+  username: String
+}
+
+type UserResponseDto {
+  createdAt: DateTime!
+  email: String!
+  id: Int!
+  phone: String!
+  updatedAt: DateTime!
+  username: String!
+}
+
+input VerifyCredentialDto {
+  password: String!
+  userId: Int!
+}
+
+type VerifyCredentialResponseDto {
+  isValid: Boolean!
+  message: String!
+}

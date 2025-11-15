@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsString, IsOptional, IsEmail, IsNumber, IsInt } from 'class-validator';
-import { ObjectType, Field, InputType } from '@nestjs/graphql';
+import { ObjectType, Field, InputType, Int } from '@nestjs/graphql';
 
 @InputType()
 export class CreateProfileDto {
@@ -84,37 +84,37 @@ export class UpdateProfileDto {
 
 @ObjectType()
 export class ProfileResponseDto {
-  @Field()
+  @Field(() => String)
   id: string;
 
   @Field(() => Int)
   userId: number;
 
-  @Field()
+  @Field(() => String)
   firstName: string;
 
-  @Field()
+  @Field(() => String)
   lastName: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   bio: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   avatar: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   phone: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   email: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => Date, { nullable: true })
   dateOfBirth: Date | null;
 
-  @Field()
+  @Field(() => Date)
   createdAt: Date;
 
-  @Field()
+  @Field(() => Date)
   updatedAt: Date;
 }
 

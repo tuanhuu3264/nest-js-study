@@ -1,11 +1,28 @@
 import { NestFactory } from '@nestjs/core';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { ValidationPipe } from '@nestjs/common';
+import { json, urlencoded } from 'express';
 import { join } from 'path';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  // Create HTTP application
   const app = await NestFactory.create(AppModule);
+
+  // Configure body parser - MUST be before other middleware
+  app.use(json({ limit: '10mb' }));
+  app.use(urlencoded({ extended: true, limit: '10mb' }));
+
+  // Enable CORS
+  app.enableCors();
+
+  // Enable validation pipe
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   // Connect gRPC microservice
   app.connectMicroservice<MicroserviceOptions>({
@@ -22,10 +39,8 @@ async function bootstrap() {
     },
   });
 
-  // Start all microservices
   await app.startAllMicroservices();
 
-  // Start HTTP server
   await app.listen(process.env.PORT ?? 3000);
 
   console.log(`HTTP Server running on: ${process.env.PORT ?? 3000}`);

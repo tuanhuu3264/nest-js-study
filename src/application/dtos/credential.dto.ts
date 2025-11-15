@@ -53,7 +53,7 @@ export class VerifyCredentialDto {
 
 @ObjectType()
 export class CredentialResponseDto {
-  @Field()
+  @Field(() => String)
   id: string; // Credential ID vẫn dùng string (UUID), chỉ User ID dùng Snowflake
 
   @Field(() => Int)
@@ -62,22 +62,22 @@ export class CredentialResponseDto {
   @Field(() => Int)
   credentialType: CredentialType;
 
-  @Field()
+  @Field(() => String)
   ipAddress: string;
 
-  @Field()
+  @Field(() => Date)
   createdAt: Date;
 
-  @Field()
+  @Field(() => Date)
   updatedAt: Date;
 }
 
 @ObjectType()
 export class VerifyCredentialResponseDto {
-  @Field()
+  @Field(() => Boolean)
   isValid: boolean;
 
-  @Field()
+  @Field(() => String)
   message: string;
 }
 

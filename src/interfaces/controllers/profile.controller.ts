@@ -123,7 +123,6 @@ export class ProfileController {
 
   @GrpcMethod('ProfileService', 'UpdateProfile')
   updateProfile(data: UpdateProfileRequest): ProfileResponse {
-    // TODO: Implement update profile logic
     const profile = new Profile(
       data.id,
       0, // user-id placeholder
